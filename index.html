@@ -1,0 +1,1348 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VocabMaster</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --green: #58cc02;
+  --green-dark: #46a302;
+  --green-light: #d7ffb8;
+  --blue: #1cb0f6;
+  --blue-dark: #0a93d8;
+  --blue-light: #ddf4ff;
+  --red: #ff4b4b;
+  --red-light: #ffdfe0;
+  --yellow: #ffc800;
+  --yellow-light: #fff5cc;
+  --purple: #ce82ff;
+  --purple-light: #f3e3ff;
+  --orange: #ff9600;
+  --orange-light: #fff0d0;
+  --bg: #f7f7f7;
+  --card: #ffffff;
+  --text: #3c3c3c;
+  --text-light: #777;
+  --border: #e5e5e5;
+  --shadow: 0 4px 0 rgba(0,0,0,0.12);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Nunito', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+}
+
+/* ===== SCREENS ===== */
+.screen { display: none; min-height: 100vh; }
+.screen.active { display: flex; flex-direction: column; }
+
+/* ===== HOME ===== */
+#home {
+  background: linear-gradient(180deg, #fff 0%, #f0f9ff 100%);
+}
+
+.home-header {
+  background: white;
+  border-bottom: 2px solid var(--border);
+  padding: 16px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.logo {
+  font-size: 24px;
+  font-weight: 900;
+  color: var(--green);
+  letter-spacing: -0.5px;
+}
+.logo span { color: var(--blue); }
+
+.streak-badge {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--yellow-light);
+  border: 2px solid var(--yellow);
+  border-radius: 20px;
+  padding: 6px 14px;
+  font-weight: 800;
+  color: var(--orange);
+  font-size: 16px;
+}
+
+.home-hero {
+  text-align: center;
+  padding: 40px 24px 20px;
+}
+.home-hero h1 {
+  font-size: 32px;
+  font-weight: 900;
+  margin-bottom: 8px;
+}
+.home-hero p {
+  color: var(--text-light);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.home-stats {
+  display: flex;
+  gap: 12px;
+  padding: 0 24px 24px;
+  justify-content: center;
+}
+
+.stat-card {
+  flex: 1;
+  max-width: 120px;
+  background: white;
+  border-radius: 16px;
+  padding: 16px 12px;
+  text-align: center;
+  border: 2px solid var(--border);
+  box-shadow: 0 2px 0 var(--border);
+}
+.stat-card .stat-num {
+  font-size: 28px;
+  font-weight: 900;
+}
+.stat-card .stat-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-light);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-top: 2px;
+}
+
+.lessons-section {
+  padding: 0 24px 100px;
+  max-width: 600px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.section-title {
+  font-size: 18px;
+  font-weight: 800;
+  margin-bottom: 16px;
+  color: var(--text-light);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  font-size: 12px;
+}
+
+.lesson-path {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.lesson-node {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  background: white;
+  border-radius: 16px;
+  border: 2px solid var(--border);
+  box-shadow: 0 3px 0 var(--border);
+  padding: 16px 20px;
+  cursor: pointer;
+  transition: transform 0.1s, box-shadow 0.1s;
+  position: relative;
+  overflow: hidden;
+}
+
+.lesson-node:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 0 var(--border);
+}
+.lesson-node:active { transform: translateY(1px); box-shadow: 0 2px 0 var(--border); }
+
+.lesson-node.locked {
+  opacity: 0.5;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+.lesson-node.completed .lesson-icon-wrap {
+  background: var(--green);
+}
+
+.lesson-node.in-progress .lesson-icon-wrap {
+  background: var(--blue);
+}
+
+.lesson-icon-wrap {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  background: var(--secondary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  flex-shrink: 0;
+  background: var(--border);
+}
+
+.lesson-info { flex: 1; }
+.lesson-info h3 { font-size: 17px; font-weight: 800; margin-bottom: 2px; }
+.lesson-info p { font-size: 13px; color: var(--text-light); font-weight: 600; }
+
+.lesson-progress-mini {
+  margin-top: 6px;
+  height: 6px;
+  background: var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.lesson-progress-fill {
+  height: 100%;
+  background: var(--green);
+  border-radius: 10px;
+  transition: width 0.3s;
+}
+
+.lesson-badge {
+  font-size: 12px;
+  font-weight: 800;
+  padding: 4px 10px;
+  border-radius: 20px;
+}
+.badge-done { background: var(--green-light); color: var(--green-dark); }
+.badge-new { background: var(--blue-light); color: var(--blue-dark); }
+.badge-locked { background: var(--border); color: var(--text-light); }
+
+/* ===== LESSON SCREEN ===== */
+#lesson {
+  background: white;
+  max-width: 600px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.lesson-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 20px 24px;
+  border-bottom: 2px solid var(--border);
+  background: white;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.close-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: none;
+  background: var(--border);
+  cursor: pointer;
+  font-size: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: background 0.15s;
+}
+.close-btn:hover { background: #ddd; }
+
+.lesson-progress-bar {
+  flex: 1;
+  height: 14px;
+  background: var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.lesson-progress-fill-main {
+  height: 100%;
+  background: var(--green);
+  border-radius: 10px;
+  transition: width 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.hearts {
+  display: flex;
+  gap: 4px;
+  font-size: 18px;
+}
+
+/* ===== EXERCISE AREA ===== */
+.exercise-area {
+  flex: 1;
+  padding: 30px 24px 120px;
+  overflow-y: auto;
+}
+
+.exercise-type-label {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-light);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 8px;
+}
+
+.exercise-question {
+  font-size: 26px;
+  font-weight: 800;
+  margin-bottom: 8px;
+  line-height: 1.3;
+}
+
+.exercise-sub {
+  font-size: 15px;
+  color: var(--text-light);
+  font-weight: 600;
+  margin-bottom: 28px;
+}
+
+.word-highlight {
+  color: var(--blue);
+  background: var(--blue-light);
+  padding: 2px 8px;
+  border-radius: 6px;
+  display: inline-block;
+}
+
+/* Multiple choice */
+.options-grid {
+  display: grid;
+  gap: 12px;
+}
+
+.opt-btn {
+  width: 100%;
+  padding: 16px 20px;
+  font-family: 'Nunito', sans-serif;
+  font-size: 17px;
+  font-weight: 700;
+  border: 2px solid var(--border);
+  border-bottom: 4px solid var(--border);
+  border-radius: 14px;
+  background: white;
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.1s;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--text);
+}
+.opt-btn:hover:not(:disabled) {
+  border-color: var(--blue);
+  background: var(--blue-light);
+}
+.opt-btn.selected {
+  border-color: var(--blue);
+  background: var(--blue-light);
+  color: var(--blue-dark);
+}
+.opt-btn.correct {
+  border-color: var(--green);
+  border-bottom-color: var(--green-dark);
+  background: var(--green-light);
+  color: var(--green-dark);
+}
+.opt-btn.wrong {
+  border-color: var(--red);
+  border-bottom-color: #cc0000;
+  background: var(--red-light);
+  color: var(--red);
+}
+
+.opt-letter {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+.opt-btn.selected .opt-letter { background: var(--blue); color: white; }
+.opt-btn.correct .opt-letter { background: var(--green); color: white; }
+.opt-btn.wrong .opt-letter { background: var(--red); color: white; }
+
+/* Typing exercise */
+.type-input {
+  width: 100%;
+  padding: 16px 20px;
+  font-family: 'Nunito', sans-serif;
+  font-size: 20px;
+  font-weight: 700;
+  border: 2px solid var(--border);
+  border-bottom: 4px solid #ccc;
+  border-radius: 14px;
+  outline: none;
+  transition: border-color 0.2s;
+}
+.type-input:focus { border-color: var(--blue); }
+.type-input.correct { border-color: var(--green); background: var(--green-light); }
+.type-input.wrong { border-color: var(--red); background: var(--red-light); }
+
+/* Sentence builder */
+.sentence-context {
+  background: linear-gradient(135deg, #f0f7ff, #e8f0fe);
+  border-left: 4px solid var(--blue);
+  border-radius: 0 12px 12px 0;
+  padding: 16px 20px;
+  margin-bottom: 24px;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.6;
+}
+
+.blank-area {
+  border-bottom: 3px solid var(--text);
+  min-width: 120px;
+  display: inline-block;
+  height: 28px;
+  margin: 0 4px;
+  vertical-align: bottom;
+  text-align: center;
+  font-weight: 800;
+  font-size: 18px;
+  color: var(--blue);
+  cursor: pointer;
+}
+
+/* "I know this" button */
+.know-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  padding: 14px;
+  font-family: 'Nunito', sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-light);
+  background: transparent;
+  border: 2px solid var(--border);
+  border-radius: 12px;
+  cursor: pointer;
+  margin-top: 16px;
+  transition: all 0.15s;
+}
+.know-btn:hover { border-color: var(--green); color: var(--green-dark); background: var(--green-light); }
+
+/* ===== BOTTOM FEEDBACK ===== */
+.feedback-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 20px 24px;
+  background: white;
+  border-top: 2px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  z-index: 20;
+  transform: translateY(100%);
+  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.feedback-bar.show { transform: translateY(0); }
+.feedback-bar.correct-bar { background: var(--green-light); border-color: var(--green); }
+.feedback-bar.wrong-bar { background: var(--red-light); border-color: var(--red); }
+
+.feedback-content { flex: 1; }
+.feedback-content h3 { font-size: 18px; font-weight: 800; margin-bottom: 2px; }
+.feedback-content p { font-size: 14px; font-weight: 600; opacity: 0.8; }
+.correct-bar .feedback-content h3 { color: var(--green-dark); }
+.wrong-bar .feedback-content h3 { color: var(--red); }
+
+.continue-btn {
+  padding: 14px 28px;
+  font-family: 'Nunito', sans-serif;
+  font-size: 16px;
+  font-weight: 800;
+  border: none;
+  border-radius: 14px;
+  cursor: pointer;
+  border-bottom: 4px solid;
+  transition: transform 0.1s;
+  white-space: nowrap;
+}
+.continue-btn:active { transform: translateY(2px); border-bottom-width: 2px; }
+.correct-bar .continue-btn { background: var(--green); color: white; border-color: var(--green-dark); }
+.wrong-bar .continue-btn { background: var(--red); color: white; border-color: #cc0000; }
+
+/* ===== CHECK BTN ===== */
+.check-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 20px 24px;
+  background: white;
+  border-top: 2px solid var(--border);
+  z-index: 19;
+}
+
+.check-btn {
+  width: 100%;
+  padding: 16px;
+  font-family: 'Nunito', sans-serif;
+  font-size: 18px;
+  font-weight: 800;
+  border: none;
+  border-radius: 14px;
+  cursor: pointer;
+  background: var(--border);
+  color: #aaa;
+  border-bottom: 4px solid #ccc;
+  transition: all 0.2s;
+}
+.check-btn.ready {
+  background: var(--green);
+  color: white;
+  border-color: var(--green-dark);
+}
+.check-btn.ready:hover { background: #52bb02; }
+
+/* ===== RESULTS ===== */
+#results {
+  background: white;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 40px 24px;
+}
+
+.results-emoji { font-size: 80px; margin-bottom: 20px; animation: bounce 0.6s ease; }
+@keyframes bounce {
+  0% { transform: scale(0); }
+  60% { transform: scale(1.2); }
+  100% { transform: scale(1); }
+}
+
+.results-title { font-size: 32px; font-weight: 900; margin-bottom: 8px; }
+.results-sub { font-size: 16px; color: var(--text-light); font-weight: 600; margin-bottom: 40px; }
+
+.results-stats {
+  display: flex;
+  gap: 16px;
+  justify-content: center;
+  margin-bottom: 40px;
+  width: 100%;
+  max-width: 400px;
+}
+
+.result-stat {
+  flex: 1;
+  background: white;
+  border: 2px solid var(--border);
+  border-radius: 16px;
+  padding: 20px 12px;
+  box-shadow: 0 3px 0 var(--border);
+}
+.result-stat .num { font-size: 32px; font-weight: 900; }
+.result-stat .lbl { font-size: 12px; font-weight: 700; color: var(--text-light); text-transform: uppercase; letter-spacing: 0.5px; margin-top: 2px; }
+
+.big-btn {
+  width: 100%;
+  max-width: 400px;
+  padding: 18px;
+  font-family: 'Nunito', sans-serif;
+  font-size: 18px;
+  font-weight: 800;
+  border: none;
+  border-radius: 14px;
+  cursor: pointer;
+  border-bottom: 4px solid;
+  transition: transform 0.1s;
+  margin-bottom: 12px;
+}
+.big-btn:active { transform: translateY(2px); border-bottom-width: 2px; }
+.btn-green { background: var(--green); color: white; border-color: var(--green-dark); }
+.btn-outline { background: white; color: var(--text); border-color: var(--border); border-top: 2px solid var(--border); }
+
+/* ===== TOAST ===== */
+.toast {
+  position: fixed;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%) translateY(-80px);
+  background: var(--text);
+  color: white;
+  padding: 12px 24px;
+  border-radius: 30px;
+  font-weight: 700;
+  font-size: 14px;
+  z-index: 100;
+  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.toast.show { transform: translateX(-50%) translateY(0); }
+
+/* ===== XP POPUP ===== */
+.xp-popup {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) scale(0);
+  background: var(--yellow);
+  color: white;
+  border-radius: 50%;
+  width: 100px;
+  height: 100px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  font-weight: 900;
+  z-index: 50;
+  pointer-events: none;
+  transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+  box-shadow: 0 8px 0 rgba(200,150,0,0.4);
+}
+.xp-popup.show {
+  transform: translate(-50%, -50%) scale(1);
+}
+.xp-popup.hide {
+  transform: translate(-50%, -120%) scale(0.5);
+  opacity: 0;
+}
+
+/* ===== ANIMATIONS ===== */
+@keyframes shake {
+  0%,100%{transform:translateX(0)}
+  20%{transform:translateX(-8px)}
+  40%{transform:translateX(8px)}
+  60%{transform:translateX(-6px)}
+  80%{transform:translateX(6px)}
+}
+.shake { animation: shake 0.4s ease; }
+
+@keyframes pop {
+  0%{transform:scale(1)}
+  50%{transform:scale(1.05)}
+  100%{transform:scale(1)}
+}
+
+/* Responsive */
+@media (min-width: 600px) {
+  #lesson { box-shadow: 0 0 40px rgba(0,0,0,0.1); min-height: 100vh; }
+  .check-bar, .feedback-bar { max-width: 600px; left: 50%; transform: translateX(-50%); border-radius: 20px 20px 0 0; }
+  .feedback-bar.show { transform: translateX(-50%) translateY(0); }
+}
+</style>
+</head>
+<body>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- XP POPUP -->
+<div class="xp-popup" id="xpPopup"></div>
+
+<!-- SCREEN: HOME -->
+<div class="screen active" id="home">
+  <div class="home-header">
+    <div class="logo">Vocab<span>Master</span></div>
+    <div class="streak-badge">🔥 <span id="streakCount">0</span></div>
+  </div>
+
+  <div class="home-hero">
+    <h1>Leer Engels vocabulair 🇬🇧</h1>
+    <p>Kies een les en begin vandaag!</p>
+  </div>
+
+  <div class="home-stats">
+    <div class="stat-card">
+      <div class="stat-num" id="statXP" style="color:var(--yellow)">0</div>
+      <div class="stat-label">XP</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num" id="statKnown" style="color:var(--green)">0</div>
+      <div class="stat-label">Gekend</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num" id="statLessons" style="color:var(--blue)">0</div>
+      <div class="stat-label">Lessen</div>
+    </div>
+  </div>
+
+  <div class="lessons-section">
+    <div class="section-title">📚 Jouw lessen</div>
+    <div class="lesson-path" id="lessonPath"></div>
+  </div>
+</div>
+
+<!-- SCREEN: LESSON -->
+<div class="screen" id="lesson">
+  <div class="lesson-header">
+    <button class="close-btn" onclick="goHome()">✕</button>
+    <div class="lesson-progress-bar">
+      <div class="lesson-progress-fill-main" id="lessonProgressFill" style="width:0%"></div>
+    </div>
+    <div class="hearts" id="hearts">❤️❤️❤️</div>
+  </div>
+
+  <div class="exercise-area" id="exerciseArea"></div>
+
+  <div class="check-bar" id="checkBar">
+    <button class="check-btn" id="checkBtn" onclick="checkAnswer()">CONTROLEER</button>
+  </div>
+</div>
+
+<!-- FEEDBACK BAR (shared) -->
+<div class="feedback-bar" id="feedbackBar">
+  <div class="feedback-content">
+    <h3 id="feedbackTitle"></h3>
+    <p id="feedbackSub"></p>
+  </div>
+  <button class="continue-btn" id="continueBtn" onclick="nextExercise()">VERDER</button>
+</div>
+
+<!-- SCREEN: RESULTS -->
+<div class="screen" id="results">
+  <div class="results-emoji" id="resultsEmoji">🏆</div>
+  <div class="results-title" id="resultsTitle">Les voltooid!</div>
+  <div class="results-sub" id="resultsSub"></div>
+  <div class="results-stats">
+    <div class="result-stat">
+      <div class="num" id="resXP" style="color:var(--yellow)">+0</div>
+      <div class="lbl">XP</div>
+    </div>
+    <div class="result-stat">
+      <div class="num" id="resCorrect" style="color:var(--green)">0</div>
+      <div class="lbl">Goed</div>
+    </div>
+    <div class="result-stat">
+      <div class="num" id="resErrors" style="color:var(--red)">0</div>
+      <div class="lbl">Fouten</div>
+    </div>
+  </div>
+  <button class="big-btn btn-green" onclick="goHome()">🏠 Terug naar Home</button>
+  <button class="big-btn btn-outline" id="replayBtn" onclick="replayLesson()">🔄 Opnieuw</button>
+</div>
+
+<script>
+// ===== DATA =====
+const allLessons = [
+  {
+    id: 0,
+    title: "Relaties & Gevoelens",
+    icon: "💕",
+    color: "#ff6b9d",
+    words: [
+      {en:"affection",nl:"genegenheid"},
+      {en:"spouse",nl:"echtgenoot"},
+      {en:"cherish",nl:"koesteren"},
+      {en:"commitment",nl:"toewijding"},
+      {en:"compassionate",nl:"meelevend"},
+      {en:"devoted",nl:"toegewijd"},
+      {en:"reconcile",nl:"verzoenen"},
+      {en:"empathise",nl:"inleven"},
+      {en:"row",nl:"ruzie"},
+      {en:"acquaintance",nl:"kennis"},
+    ]
+  },
+  {
+    id: 1,
+    title: "Karakter & Persoonlijkheid",
+    icon: "🧠",
+    color: "#9b59b6",
+    words: [
+      {en:"assertive",nl:"zelfverzekerd"},
+      {en:"conscientious",nl:"plichtsgetrouw"},
+      {en:"decisive",nl:"daadkrachtig"},
+      {en:"diligent",nl:"ijverig"},
+      {en:"eloquence",nl:"welbespraaktheid"},
+      {en:"humility",nl:"nederigheid"},
+      {en:"modesty",nl:"bescheidenheid"},
+      {en:"stubborn",nl:"koppig"},
+      {en:"wit",nl:"gevatheid"},
+      {en:"sincere",nl:"oprecht"},
+    ]
+  },
+  {
+    id: 2,
+    title: "Familie & Opvoeding",
+    icon: "👨‍👩‍👧",
+    color: "#27ae60",
+    words: [
+      {en:"upbringing",nl:"opvoeding"},
+      {en:"offspring",nl:"nakomelingen"},
+      {en:"posterity",nl:"nageslacht"},
+      {en:"hereditary",nl:"erfelijk"},
+      {en:"bachelor",nl:"vrijgezel"},
+      {en:"marital",nl:"huwelijks"},
+      {en:"tenant",nl:"huurder"},
+      {en:"correspondence",nl:"correspondentie"},
+      {en:"alienate",nl:"vervreemden"},
+      {en:"tempestuous",nl:"stormachtig"},
+    ]
+  },
+  {
+    id: 3,
+    title: "Deugden & Waarden",
+    icon: "⭐",
+    color: "#f39c12",
+    words: [
+      {en:"altruism",nl:"altruïsme"},
+      {en:"virtue",nl:"deugd"},
+      {en:"sincerity",nl:"oprechtheid"},
+      {en:"persevere",nl:"doorzetten"},
+      {en:"persistence",nl:"doorzettingsvermogen"},
+      {en:"pragmatic",nl:"pragmatisch"},
+      {en:"prudent",nl:"verstandig"},
+      {en:"resourceful",nl:"vindingrijk"},
+      {en:"sophistication",nl:"wereldwijsheid"},
+      {en:"stimulate",nl:"aanmoedigen"},
+    ]
+  },
+  {
+    id: 4,
+    title: "Verstand & Kennis",
+    icon: "🔬",
+    color: "#2980b9",
+    words: [
+      {en:"perception",nl:"waarneming"},
+      {en:"innate",nl:"aangeboren"},
+      {en:"ingenious",nl:"vernuftig"},
+      {en:"inclined to",nl:"geneigd naar"},
+      {en:"prescient",nl:"vooruitziend"},
+      {en:"ignorance",nl:"onwetendheid"},
+      {en:"humble",nl:"bescheiden"},
+      {en:"sensible",nl:"verstandig"},
+      {en:"altruism",nl:"altruïsme"},
+      {en:"eloquence",nl:"welbespraaktheid"},
+    ]
+  }
+];
+
+// Sentence templates for "use in a sentence" exercises
+const sentenceTemplates = [
+  { template: "She showed great ___ towards the children.", key: "compassionate", word: "compassionate", hint: "compassionate/meelevend" },
+  { template: "He is very ___ about finishing his work on time.", key: "diligent", word: "diligent", hint: "diligent/ijverig" },
+  { template: "Their ___ to the relationship was clear.", key: "commitment", word: "commitment", hint: "commitment/toewijding" },
+  { template: "She had the ___ to admit she was wrong.", key: "humility", word: "humility", hint: "humility/nederigheid" },
+  { template: "He was too ___ to change his mind.", key: "stubborn", word: "stubborn", hint: "stubborn/koppig" },
+  { template: "Her ___ in the field was impressive.", key: "persistence", word: "persistence", hint: "persistence/doorzettingsvermogen" },
+  { template: "A good leader is ___ in difficult situations.", key: "decisive", word: "decisive", hint: "decisive/daadkrachtig" },
+  { template: "Their ___ for each other grew over the years.", key: "affection", word: "affection", hint: "affection/genegenheid" },
+];
+
+// ===== STATE =====
+let state = {
+  xp: 0,
+  streak: 0,
+  lastPlayDate: null,
+  knownWords: [], // words user said they know
+  lessonProgress: {}, // lessonId -> { completed: bool, wordsLearned: [] }
+  completedLessons: [],
+};
+
+let currentLessonId = null;
+let exerciseQueue = [];
+let currentExercise = null;
+let exerciseIndex = 0;
+let sessionHearts = 3;
+let sessionCorrect = 0;
+let sessionErrors = 0;
+let selectedAnswer = null;
+let answered = false;
+
+// ===== STORAGE =====
+function saveState() {
+  localStorage.setItem('vocabmaster_state', JSON.stringify(state));
+}
+
+function loadState() {
+  const saved = localStorage.getItem('vocabmaster_state');
+  if (saved) {
+    try {
+      state = { ...state, ...JSON.parse(saved) };
+    } catch(e) {}
+  }
+  // Update streak
+  const today = new Date().toDateString();
+  if (state.lastPlayDate !== today) {
+    const yesterday = new Date(Date.now() - 86400000).toDateString();
+    if (state.lastPlayDate === yesterday) {
+      state.streak++;
+    } else if (state.lastPlayDate !== today) {
+      state.streak = 1;
+    }
+    state.lastPlayDate = today;
+    saveState();
+  }
+}
+
+// ===== HOME =====
+function renderHome() {
+  document.getElementById('streakCount').textContent = state.streak;
+  document.getElementById('statXP').textContent = state.xp;
+  document.getElementById('statKnown').textContent = state.knownWords.length;
+  document.getElementById('statLessons').textContent = state.completedLessons.length;
+
+  const path = document.getElementById('lessonPath');
+  path.innerHTML = '';
+
+  allLessons.forEach((lesson, idx) => {
+    const progress = state.lessonProgress[lesson.id] || { completed: false, wordsLearned: [] };
+    const isLocked = idx > 0 && !state.completedLessons.includes(allLessons[idx-1].id);
+    const isCompleted = state.completedLessons.includes(lesson.id);
+    const progressPct = Math.round((progress.wordsLearned || []).length / lesson.words.length * 100);
+
+    const node = document.createElement('div');
+    node.className = 'lesson-node' + (isLocked ? ' locked' : '') + (isCompleted ? ' completed' : (progressPct > 0 ? ' in-progress' : ''));
+
+    let badge = isCompleted
+      ? '<span class="lesson-badge badge-done">✓ Klaar</span>'
+      : isLocked
+        ? '<span class="lesson-badge badge-locked">🔒</span>'
+        : '<span class="lesson-badge badge-new">Start →</span>';
+
+    node.innerHTML = `
+      <div class="lesson-icon-wrap" style="background:${isCompleted ? '#d7ffb8' : isLocked ? '#eee' : lesson.color + '22'}">${lesson.icon}</div>
+      <div class="lesson-info">
+        <h3>${lesson.title}</h3>
+        <p>${lesson.words.length} woorden${isLocked ? ' • Ontgrendeld na vorige les' : ''}</p>
+        ${!isLocked ? `<div class="lesson-progress-mini"><div class="lesson-progress-fill" style="width:${progressPct}%"></div></div>` : ''}
+      </div>
+      ${badge}
+    `;
+    if (!isLocked) node.onclick = () => startLesson(lesson.id);
+    path.appendChild(node);
+  });
+}
+
+// ===== LESSON =====
+function startLesson(lessonId) {
+  currentLessonId = lessonId;
+  const lesson = allLessons[lessonId];
+  sessionHearts = 3;
+  sessionCorrect = 0;
+  sessionErrors = 0;
+  exerciseIndex = 0;
+  answered = false;
+
+  // Filter out known words
+  const availableWords = lesson.words.filter(w => !state.knownWords.includes(w.en));
+
+  if (availableWords.length === 0) {
+    showToast('Je kent al alle woorden in deze les! 🎉');
+    return;
+  }
+
+  // Build exercise queue
+  exerciseQueue = buildExerciseQueue(availableWords, lesson.words);
+
+  updateHearts();
+  updateLessonProgress();
+  showScreen('lesson');
+  showExercise();
+}
+
+function buildExerciseQueue(words, allWords) {
+  const queue = [];
+  // Shuffle words
+  const shuffled = [...words].sort(() => Math.random() - 0.5);
+  const limited = shuffled.slice(0, Math.min(10, shuffled.length));
+
+  limited.forEach((word, i) => {
+    const rand = Math.random();
+    if (rand < 0.35) {
+      // Multiple choice: translate EN -> NL
+      queue.push({ type: 'mc_en_nl', word });
+    } else if (rand < 0.65) {
+      // Multiple choice: translate NL -> EN
+      queue.push({ type: 'mc_nl_en', word });
+    } else if (rand < 0.82) {
+      // Type the translation
+      queue.push({ type: 'type', word });
+    } else {
+      // Fill in the sentence (only if we have a matching template)
+      const tmpl = sentenceTemplates.find(t => t.key === word.en);
+      if (tmpl) {
+        queue.push({ type: 'sentence', word, tmpl });
+      } else {
+        queue.push({ type: 'type', word });
+      }
+    }
+  });
+
+  // Ensure at least some variety - re-add last few as type exercises if queue is short
+  return queue;
+}
+
+function showExercise() {
+  if (exerciseIndex >= exerciseQueue.length) {
+    endLesson();
+    return;
+  }
+
+  hideFeedback();
+  currentExercise = exerciseQueue[exerciseIndex];
+  selectedAnswer = null;
+  answered = false;
+
+  updateLessonProgress();
+
+  const area = document.getElementById('exerciseArea');
+  const lesson = allLessons[currentLessonId];
+
+  area.innerHTML = '';
+
+  let html = '';
+
+  if (currentExercise.type === 'mc_en_nl') {
+    const word = currentExercise.word;
+    const options = getOptions(word, 'nl', lesson.words);
+    html = `
+      <div class="exercise-type-label">Vertaal het woord</div>
+      <div class="exercise-question">Wat betekent <span class="word-highlight">${word.en}</span>?</div>
+      <div class="exercise-sub">Kies het juiste antwoord</div>
+      <div class="options-grid" id="optionsGrid">
+        ${options.map((o,i) => `
+          <button class="opt-btn" onclick="selectOption(this, '${o.nl}')">
+            <span class="opt-letter">${String.fromCharCode(65+i)}</span>
+            ${o.nl}
+          </button>
+        `).join('')}
+      </div>
+    `;
+    area.innerHTML = html;
+    addKnowBtn(area, word);
+
+  } else if (currentExercise.type === 'mc_nl_en') {
+    const word = currentExercise.word;
+    const options = getOptions(word, 'en', lesson.words);
+    html = `
+      <div class="exercise-type-label">Vertaal naar Engels</div>
+      <div class="exercise-question">Wat is de Engelse vertaling van <span class="word-highlight">${word.nl}</span>?</div>
+      <div class="exercise-sub">Kies het juiste antwoord</div>
+      <div class="options-grid" id="optionsGrid">
+        ${options.map((o,i) => `
+          <button class="opt-btn" onclick="selectOption(this, '${o.en}')">
+            <span class="opt-letter">${String.fromCharCode(65+i)}</span>
+            ${o.en}
+          </button>
+        `).join('')}
+      </div>
+    `;
+    area.innerHTML = html;
+    addKnowBtn(area, word);
+
+  } else if (currentExercise.type === 'type') {
+    const word = currentExercise.word;
+    html = `
+      <div class="exercise-type-label">Typ de vertaling</div>
+      <div class="exercise-question">Hoe zeg je <span class="word-highlight">${word.en}</span> in het Nederlands?</div>
+      <div class="exercise-sub">Typ het woord hieronder</div>
+      <input type="text" class="type-input" id="typeInput" placeholder="Typ hier..." autocomplete="off" autocorrect="off" spellcheck="false" oninput="onTypeInput()" onkeydown="onTypeKeydown(event)">
+    `;
+    area.innerHTML = html;
+    addKnowBtn(area, word);
+    setTimeout(() => document.getElementById('typeInput')?.focus(), 100);
+
+  } else if (currentExercise.type === 'sentence') {
+    const word = currentExercise.word;
+    const tmpl = currentExercise.tmpl;
+    const options = getSentenceOptions(word, lesson.words);
+    html = `
+      <div class="exercise-type-label">Vul de zin aan</div>
+      <div class="exercise-question">Kies het juiste woord voor de zin:</div>
+      <div class="sentence-context">${tmpl.template.replace('___', '______')}</div>
+      <div class="exercise-sub">Hint: ${tmpl.hint}</div>
+      <div class="options-grid" id="optionsGrid">
+        ${options.map((o,i) => `
+          <button class="opt-btn" onclick="selectOption(this, '${o.en}')">
+            <span class="opt-letter">${String.fromCharCode(65+i)}</span>
+            ${o.en}
+          </button>
+        `).join('')}
+      </div>
+    `;
+    area.innerHTML = html;
+    addKnowBtn(area, word);
+  }
+
+  updateCheckBtn();
+}
+
+function addKnowBtn(area, word) {
+  const btn = document.createElement('button');
+  btn.className = 'know-btn';
+  btn.innerHTML = `✓ Weet ik al`;
+  btn.onclick = () => markAsKnown(word.en);
+  area.appendChild(btn);
+}
+
+function markAsKnown(wordEn) {
+  if (!state.knownWords.includes(wordEn)) {
+    state.knownWords.push(wordEn);
+    saveState();
+    renderHome();
+  }
+  showToast(`"${wordEn}" gemarkeerd als gekend! ✓`);
+  exerciseIndex++;
+  showExercise();
+}
+
+function getOptions(word, returnKey, allWords) {
+  let options = [word];
+  const pool = allWords.filter(w => w[returnKey] !== word[returnKey]);
+  const shuffled = pool.sort(() => Math.random() - 0.5);
+  options = options.concat(shuffled.slice(0, 3));
+  return options.sort(() => Math.random() - 0.5);
+}
+
+function getSentenceOptions(word, allWords) {
+  let options = [word];
+  const pool = allWords.filter(w => w.en !== word.en);
+  const shuffled = pool.sort(() => Math.random() - 0.5);
+  options = options.concat(shuffled.slice(0, 3));
+  return options.sort(() => Math.random() - 0.5);
+}
+
+function selectOption(btn, value) {
+  if (answered) return;
+  selectedAnswer = value;
+  document.querySelectorAll('.opt-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  updateCheckBtn();
+}
+
+function onTypeInput() {
+  updateCheckBtn();
+}
+
+function onTypeKeydown(e) {
+  if (e.key === 'Enter') {
+    const btn = document.getElementById('checkBtn');
+    if (btn.classList.contains('ready')) checkAnswer();
+  }
+}
+
+function updateCheckBtn() {
+  const btn = document.getElementById('checkBtn');
+  const ex = currentExercise;
+  let hasAnswer = false;
+  if (ex.type === 'type') {
+    hasAnswer = (document.getElementById('typeInput')?.value?.trim().length > 0);
+  } else {
+    hasAnswer = selectedAnswer !== null;
+  }
+  btn.classList.toggle('ready', hasAnswer);
+}
+
+function checkAnswer() {
+  if (answered) return;
+  const ex = currentExercise;
+
+  let isCorrect = false;
+  let correctAnswer = '';
+  let userAnswer = '';
+
+  if (ex.type === 'mc_en_nl') {
+    userAnswer = selectedAnswer;
+    correctAnswer = ex.word.nl;
+    isCorrect = userAnswer === correctAnswer;
+    highlightOptions(correctAnswer, 'nl');
+  } else if (ex.type === 'mc_nl_en') {
+    userAnswer = selectedAnswer;
+    correctAnswer = ex.word.en;
+    isCorrect = userAnswer === correctAnswer;
+    highlightOptions(correctAnswer, 'en');
+  } else if (ex.type === 'type') {
+    const input = document.getElementById('typeInput');
+    userAnswer = input.value.trim().toLowerCase();
+    correctAnswer = ex.word.nl.toLowerCase();
+    // Allow minor typos (within 1 char levenshtein for long words)
+    isCorrect = userAnswer === correctAnswer || isCLoseEnough(userAnswer, correctAnswer);
+    input.classList.add(isCorrect ? 'correct' : 'wrong');
+    input.disabled = true;
+  } else if (ex.type === 'sentence') {
+    userAnswer = selectedAnswer;
+    correctAnswer = ex.word.en;
+    isCorrect = userAnswer === correctAnswer;
+    highlightOptions(correctAnswer, 'en');
+  }
+
+  answered = true;
+
+  if (isCorrect) {
+    sessionCorrect++;
+    const xpGain = ex.type === 'type' ? 15 : 10;
+    gainXP(xpGain);
+    showFeedback(true, '🎉 Heel goed!', correctAnswer);
+    markWordLearned(ex.word.en);
+  } else {
+    sessionErrors++;
+    loseHeart();
+    showFeedback(false, '😔 Helaas...', `Juiste antwoord: ${ex.type === 'mc_nl_en' || ex.type === 'sentence' ? ex.word.en : ex.word.nl}`);
+    document.getElementById('exerciseArea').classList.add('shake');
+    setTimeout(() => document.getElementById('exerciseArea').classList.remove('shake'), 400);
+  }
+
+  document.getElementById('checkBar').style.display = 'none';
+}
+
+function isCLoseEnough(a, b) {
+  if (Math.abs(a.length - b.length) > 2) return false;
+  if (b.length < 4) return false;
+  // Simple: check if all chars of a are in b in order
+  let j = 0;
+  for (let i = 0; i < a.length && j < b.length; i++) {
+    if (a[i] === b[j]) j++;
+  }
+  return j >= b.length - 1;
+}
+
+function highlightOptions(correct, key) {
+  document.querySelectorAll('.opt-btn').forEach(btn => {
+    const text = btn.textContent.trim().replace(/^[A-D]\s*/, '');
+    if (text === correct) {
+      btn.classList.add('correct');
+    } else if (btn.classList.contains('selected')) {
+      btn.classList.add('wrong');
+    }
+    btn.disabled = true;
+  });
+}
+
+function markWordLearned(wordEn) {
+  if (!state.lessonProgress[currentLessonId]) {
+    state.lessonProgress[currentLessonId] = { completed: false, wordsLearned: [] };
+  }
+  if (!state.lessonProgress[currentLessonId].wordsLearned.includes(wordEn)) {
+    state.lessonProgress[currentLessonId].wordsLearned.push(wordEn);
+  }
+  saveState();
+}
+
+function loseHeart() {
+  sessionHearts = Math.max(0, sessionHearts - 1);
+  updateHearts();
+  if (sessionHearts === 0) {
+    setTimeout(() => {
+      endLesson(true);
+    }, 1500);
+  }
+}
+
+function updateHearts() {
+  const h = document.getElementById('hearts');
+  h.innerHTML = '❤️'.repeat(sessionHearts) + '🖤'.repeat(3 - sessionHearts);
+}
+
+function updateLessonProgress() {
+  const pct = exerciseQueue.length > 0 ? (exerciseIndex / exerciseQueue.length) * 100 : 0;
+  document.getElementById('lessonProgressFill').style.width = pct + '%';
+}
+
+function showFeedback(correct, title, sub) {
+  const bar = document.getElementById('feedbackBar');
+  bar.className = 'feedback-bar show ' + (correct ? 'correct-bar' : 'wrong-bar');
+  document.getElementById('feedbackTitle').textContent = title;
+  document.getElementById('feedbackSub').textContent = sub;
+}
+
+function hideFeedback() {
+  const bar = document.getElementById('feedbackBar');
+  bar.className = 'feedback-bar';
+  document.getElementById('checkBar').style.display = 'block';
+}
+
+function nextExercise() {
+  exerciseIndex++;
+  showExercise();
+}
+
+function gainXP(amount) {
+  state.xp += amount;
+  saveState();
+  showXPPopup('+' + amount + ' XP');
+  document.getElementById('statXP').textContent = state.xp;
+}
+
+function showXPPopup(text) {
+  const popup = document.getElementById('xpPopup');
+  popup.textContent = text;
+  popup.className = 'xp-popup show';
+  setTimeout(() => popup.className = 'xp-popup hide', 800);
+  setTimeout(() => popup.className = 'xp-popup', 1200);
+}
+
+function endLesson(failed = false) {
+  hideFeedback();
+  const lesson = allLessons[currentLessonId];
+  const learned = state.lessonProgress[currentLessonId]?.wordsLearned?.length || 0;
+  const total = lesson.words.filter(w => !state.knownWords.includes(w.en)).length;
+
+  if (!failed && learned >= Math.min(total, exerciseQueue.length) * 0.6) {
+    if (!state.completedLessons.includes(currentLessonId)) {
+      state.completedLessons.push(currentLessonId);
+      gainXP(50);
+    }
+    if (state.lessonProgress[currentLessonId]) {
+      state.lessonProgress[currentLessonId].completed = true;
+    }
+    saveState();
+  }
+
+  document.getElementById('resultsEmoji').textContent = failed ? '💔' : sessionErrors === 0 ? '🏆' : '🌟';
+  document.getElementById('resultsTitle').textContent = failed ? 'Geen harten meer...' : 'Les voltooid!';
+  document.getElementById('resultsSub').textContent = failed
+    ? 'Geen zorgen, probeer het opnieuw!'
+    : `Je hebt ${learned} van de ${lesson.words.length} woorden geleerd!`;
+  document.getElementById('resXP').textContent = '+' + (sessionCorrect * 10);
+  document.getElementById('resCorrect').textContent = sessionCorrect;
+  document.getElementById('resErrors').textContent = sessionErrors;
+
+  showScreen('results');
+  renderHome();
+}
+
+function replayLesson() {
+  if (currentLessonId !== null) startLesson(currentLessonId);
+}
+
+function goHome() {
+  hideFeedback();
+  showScreen('home');
+  renderHome();
+}
+
+// ===== SCREEN NAV =====
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+// ===== TOAST =====
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// ===== INIT =====
+loadState();
+renderHome();
+</script>
+</body>
+</html>
