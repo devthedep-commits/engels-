@@ -273,11 +273,7 @@ body {
   transition: width 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
-.hearts {
-  display: flex;
-  gap: 4px;
-  font-size: 18px;
-}
+.hearts { display: none; }
 
 /* ===== EXERCISE AREA ===== */
 .exercise-area {
@@ -857,11 +853,12 @@ let currentLessonId = null;
 let exerciseQueue = [];
 let currentExercise = null;
 let exerciseIndex = 0;
-let sessionHearts = 3;
 let sessionCorrect = 0;
 let sessionErrors = 0;
 let selectedAnswer = null;
 let answered = false;
+let wrongWords = []; // words answered incorrectly this session
+let isRetryRound = false;
 
 // ===== STORAGE =====
 function saveState() {
@@ -932,11 +929,12 @@ function renderHome() {
 function startLesson(lessonId) {
   currentLessonId = lessonId;
   const lesson = allLessons[lessonId];
-  sessionHearts = 3;
   sessionCorrect = 0;
   sessionErrors = 0;
   exerciseIndex = 0;
   answered = false;
+  wrongWords = [];
+  isRetryRound = false;
 
   // Filter out known words
   const availableWords = lesson.words.filter(w => !state.knownWords.includes(w.en));
@@ -949,7 +947,6 @@ function startLesson(lessonId) {
   // Build exercise queue
   exerciseQueue = buildExerciseQueue(availableWords, lesson.words);
 
-  updateHearts();
   updateLessonProgress();
   showScreen('lesson');
   showExercise();
@@ -989,6 +986,11 @@ function buildExerciseQueue(words, allWords) {
 
 function showExercise() {
   if (exerciseIndex >= exerciseQueue.length) {
+    // If there are wrong words, start retry round
+    if (wrongWords.length > 0 && !isRetryRound) {
+      startRetryRound();
+      return;
+    }
     endLesson();
     return;
   }
@@ -1004,6 +1006,14 @@ function showExercise() {
   const lesson = allLessons[currentLessonId];
 
   area.innerHTML = '';
+
+  // Show retry round badge if applicable
+  if (isRetryRound) {
+    const badge = document.createElement('div');
+    badge.style.cssText = 'background:var(--yellow-light);border:2px solid var(--yellow);border-radius:12px;padding:10px 16px;margin-bottom:20px;font-size:14px;font-weight:800;color:var(--orange);display:flex;align-items:center;gap:8px;';
+    badge.innerHTML = '🔁 Herhaalronde — deze woorden had je fout';
+    area.appendChild(badge);
+  }
 
   let html = '';
 
@@ -1191,7 +1201,7 @@ function checkAnswer() {
     markWordLearned(ex.word.en);
   } else {
     sessionErrors++;
-    loseHeart();
+    trackWrongWord(ex.word);
     showFeedback(false, '😔 Helaas...', `Juiste antwoord: ${ex.type === 'mc_nl_en' || ex.type === 'sentence' ? ex.word.en : ex.word.nl}`);
     document.getElementById('exerciseArea').classList.add('shake');
     setTimeout(() => document.getElementById('exerciseArea').classList.remove('shake'), 400);
@@ -1233,24 +1243,32 @@ function markWordLearned(wordEn) {
   saveState();
 }
 
-function loseHeart() {
-  sessionHearts = Math.max(0, sessionHearts - 1);
-  updateHearts();
-  if (sessionHearts === 0) {
-    setTimeout(() => {
-      endLesson(true);
-    }, 1500);
+function trackWrongWord(word) {
+  // Only add to wrongWords if not already in there
+  if (!wrongWords.find(w => w.en === word.en)) {
+    wrongWords.push(word);
   }
 }
 
-function updateHearts() {
-  const h = document.getElementById('hearts');
-  h.innerHTML = '❤️'.repeat(sessionHearts) + '🖤'.repeat(3 - sessionHearts);
+function startRetryRound() {
+  isRetryRound = true;
+  const lesson = allLessons[currentLessonId];
+  const retryWords = [...wrongWords];
+  wrongWords = []; // reset for this round
+
+  // Show a brief notification
+  showToast(`🔁 ${retryWords.length} woord${retryWords.length > 1 ? 'en' : ''} herhalen!`);
+
+  // Build new queue for wrong words only
+  exerciseQueue = buildExerciseQueue(retryWords, lesson.words);
+  exerciseIndex = 0;
+  showExercise();
 }
 
 function updateLessonProgress() {
-  const pct = exerciseQueue.length > 0 ? (exerciseIndex / exerciseQueue.length) * 100 : 0;
-  document.getElementById('lessonProgressFill').style.width = pct + '%';
+  const totalExercises = exerciseQueue.length;
+  const pct = totalExercises > 0 ? (exerciseIndex / totalExercises) * 100 : 0;
+  document.getElementById('lessonProgressFill').style.width = (isRetryRound ? 85 + pct * 0.15 : pct * 0.85) + '%';
 }
 
 function showFeedback(correct, title, sub) {
@@ -1286,13 +1304,12 @@ function showXPPopup(text) {
   setTimeout(() => popup.className = 'xp-popup', 1200);
 }
 
-function endLesson(failed = false) {
+function endLesson() {
   hideFeedback();
   const lesson = allLessons[currentLessonId];
   const learned = state.lessonProgress[currentLessonId]?.wordsLearned?.length || 0;
-  const total = lesson.words.filter(w => !state.knownWords.includes(w.en)).length;
 
-  if (!failed && learned >= Math.min(total, exerciseQueue.length) * 0.6) {
+  if (learned >= 1) {
     if (!state.completedLessons.includes(currentLessonId)) {
       state.completedLessons.push(currentLessonId);
       gainXP(50);
@@ -1303,11 +1320,9 @@ function endLesson(failed = false) {
     saveState();
   }
 
-  document.getElementById('resultsEmoji').textContent = failed ? '💔' : sessionErrors === 0 ? '🏆' : '🌟';
-  document.getElementById('resultsTitle').textContent = failed ? 'Geen harten meer...' : 'Les voltooid!';
-  document.getElementById('resultsSub').textContent = failed
-    ? 'Geen zorgen, probeer het opnieuw!'
-    : `Je hebt ${learned} van de ${lesson.words.length} woorden geleerd!`;
+  document.getElementById('resultsEmoji').textContent = sessionErrors === 0 ? '🏆' : sessionErrors <= 2 ? '🌟' : '💪';
+  document.getElementById('resultsTitle').textContent = 'Les voltooid!';
+  document.getElementById('resultsSub').textContent = `Je hebt ${learned} van de ${lesson.words.length} woorden geleerd!`;
   document.getElementById('resXP').textContent = '+' + (sessionCorrect * 10);
   document.getElementById('resCorrect').textContent = sessionCorrect;
   document.getElementById('resErrors').textContent = sessionErrors;
